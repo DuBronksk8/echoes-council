@@ -151,9 +151,74 @@ function roomLoadDebate(){const d=roomCurrent();document.getElementById("roomRes
 function roomGenerate(){const d=roomCurrent();if(!d)return alert("Selecione um debate.");const ai=document.getElementById("roomAI").value,stage=Number(document.getElementById("roomStage").value);document.getElementById("roomPrompt").value=buildPrompt(d,ai,stage);document.getElementById("roomStatus").textContent="Prompt preparado para "+AI_NAMES[ai]+". Copie e envie ao conselheiro."}
 function roomOpenAI(){const ai=document.getElementById("roomAI").value;openAI(AI_URLS[ai])}
 function roomCopy(){copyText(document.getElementById("roomPrompt").value)}
-function roomSaveResponse(){const d=roomCurrent();if(!d)return alert("Selecione um debate.");const ai=document.getElementById("roomAI").value,response=document.getElementById("roomResponse").value.trim();if(!response)return alert("Cole a resposta recebida antes de salvar.");const stage=Number(document.getElementById("roomStage").value);if(stage===2){d[ai]=response}else if(stage===3){d.critique=(d.critique?d.critique+"\n\n":"")+"["+AI_NAMES[ai]+"]\n"+response}else if(stage===4){d.replies=(d.replies?d.replies+"\n\n":"")+"["+AI_NAMES[ai]+"]\n"+response}else if(stage===5){d.opinion=(d.opinion?d.opinion+"\n\n":"")+"["+AI_NAMES[ai]+"]\n"+response}else{d[ai]=response}d.stage=String(stage);d.updated=timestamp();if(!persist())return;auditEvent("RESPOSTA_SALA_SALVA","Resposta da "+AI_NAMES[ai]+" registrada na etapa "+stage+".",d);document.getElementById("roomStatus").textContent="Resposta salva no debate nº "+d.number+". Ela já estará disponível como contexto nos próximos prompts.";document.getElementById("roomResponse").value="";renderDebates()}
-load();updateDashboard();
-if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(e=>console.error(e)))}
+
+function roomSaveResponse(){
+  const d = roomCurrent();
+  if(!d) return alert("Selecione um debate.");
+
+  const ai = document.getElementById("roomAI").value;
+  const response = document.getElementById("roomResponse").value.trim();
+
+  if(!response) return alert("Cole a resposta recebida antes de salvar.");
+
+  if(!AI_NAMES[ai]) return alert("Conselheiro inválido.");
+
+  const stage = Number(document.getElementById("roomStage").value);
+
+  if(!Number.isInteger(stage) || stage < 1 || stage > 6){
+    return alert("Etapa inválida.");
+  }
+
+  if(stage === 1){
+    d.proposalNotes =
+      (d.proposalNotes ? d.proposalNotes + "\n\n" : "") +
+      "[" + AI_NAMES[ai] + "]\n" + response;
+
+  }else if(stage === 2){
+    d[ai] = response;
+
+  }else if(stage === 3){
+    d.critique =
+      (d.critique ? d.critique + "\n\n" : "") +
+      "[" + AI_NAMES[ai] + "]\n" + response;
+
+  }else if(stage === 4){
+    d.replies =
+      (d.replies ? d.replies + "\n\n" : "") +
+      "[" + AI_NAMES[ai] + "]\n" + response;
+
+  }else if(stage === 5){
+    d.opinion =
+      (d.opinion ? d.opinion + "\n\n" : "") +
+      "[" + AI_NAMES[ai] + "]\n" + response;
+
+  }else if(stage === 6){
+    d.decisionPrep =
+      (d.decisionPrep ? d.decisionPrep + "\n\n" : "") +
+      "[" + AI_NAMES[ai] + "]\n" + response;
+  }
+
+  d.stage = String(stage);
+  d.updated = timestamp();
+
+  if(!persist()) return;
+
+  auditEvent(
+    "RESPOSTA_SALA_SALVA",
+    "Resposta da " + AI_NAMES[ai] +
+    " registrada na etapa " + stage + ".",
+    d
+  );
+
+  document.getElementById("roomStatus").textContent =
+    "Resposta salva no debate nº " + d.number +
+    ". Os pareceres originais foram preservados.";
+
+  document.getElementById("roomResponse").value = "";
+
+  renderDebates();
+}
+
 </script>
 </body>
 </html>
