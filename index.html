@@ -2,13 +2,8 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" c byontent="width=device-width, initial-scale=1">
-<meta Domínios
-echoes-council.vercel.app
-+
-1
-ecos-conselho-git-ma … es-conselho.vercel.app
-ecos-conselho-aq4t91 … s-conselho.vercel.app" content="#10131d">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10131d">
 <link rel="manifest" href="/manifest.json">
 <title>ECHOES OF THE ETERNAL | Conselho</title>
 <style>
@@ -108,7 +103,26 @@ function buildPrompt(d,ai,stage){
  const instructions={1:"Avalie a proposta inicial e identifique questões, riscos e pontos que precisam de esclarecimento.",2:"Faça sua análise independente. Não presuma consenso com outros conselheiros. Apresente argumentos, riscos e recomendações.",3:"Analise criticamente os pareceres dos demais conselheiros. Identifique concordâncias, contradições e divergências fundamentadas.",4:"Participe do debate livre. Responda aos argumentos dos outros conselheiros e apresente réplicas fundamentadas.",5:"Produza um parecer consolidado. Preserve divergências não resolvidas e apresente riscos e alternativas.",6:"Apresente os elementos necessários para a decisão do criador. Não declare uma proposta como cânone."};
  let extra="";if(stage>=3)extra+="\n\nPARECER CHATGPT:\n"+(d.chat||"(ainda não registrado)")+"\n\nPARECER CLAUDE:\n"+(d.claude||"(ainda não registrado)")+"\n\nPARECER GEMINI:\n"+(d.gemini||"(ainda não registrado)");
  if(stage>=4)extra+="\n\nCRÍTICAS CRUZADAS:\n"+(d.critique||"(ainda não registradas)");if(stage>=5)extra+="\n\nRÉPLICAS:\n"+(d.replies||"(ainda não registradas)");
- return `ECHOES OF THE ETERNAL — CONSELHO OFICIAL\nDEBATE Nº ${d.number}\nTEMA: ${d.theme||"(sem título)"}\nDESTINATÁRIO: ${AI_NAMES[ai]||ai}\n\nPROTOCOLO OFICIAL DE DEBATES v1.0\nETAPA ${stage}: ${instructions[stage]}\n\nPROPOSTA DO CRIADOR:\n${d.proposal||"(proposta ainda não preenchida)"}${extra}\n\nREGRAS OBRIGATÓRIAS:\n- O criador é a autoridade máxima.\n- Nenhuma sugestão vira cânone sem aprovação expressa.\n- Não crie consenso artificial; preserve divergências reais.\n- Diferencie fatos canônicos, hipóteses e propostas.\n- Não altere decisões canônicas anteriores.\n- Aponte contradições e lacunas com argumentos concretos.\n\nEntregue resposta organizada, fundamentada e específica para sua função no Conselho.`;
+ return `ECHOES OF THE ETERNAL — CONSELHO OFICIAL
+DEBATE Nº ${d.number}
+TEMA: ${d.theme||"(sem título)"}
+DESTINATÁRIO: ${AI_NAMES[ai]||ai}
+
+PROTOCOLO OFICIAL DE DEBATES v1.0
+ETAPA ${stage}: ${instructions[stage]}
+
+PROPOSTA DO CRIADOR:
+${d.proposal||"(proposta ainda não preenchida)"}${extra}
+
+REGRAS OBRIGATÓRIAS:
+- O criador é a autoridade máxima.
+- Nenhuma sugestão vira cânone sem aprovação expressa.
+- Não crie consenso artificial; preserve divergências reais.
+- Diferencie fatos canônicos, hipóteses e propostas.
+- Não altere decisões canônicas anteriores.
+- Aponte contradições e lacunas com argumentos concretos.
+
+Entregue resposta organizada, fundamentada e específica para sua função no Conselho.`;
 }
 function generatePrompt(){saveDebate();const d=current();if(!d)return;const chosen=document.getElementById("promptAI").value;const ai=chosen.startsWith("Claude")?"claude":chosen.startsWith("Gemini")?"gemini":"chat";document.getElementById("generatedPrompt").value=buildPrompt(d,ai,Number(d.stage))}
 async function copyText(value){if(!value)return alert("Não há texto para copiar.");try{await navigator.clipboard.writeText(value);alert("Texto copiado.")}catch(e){alert("Não foi possível copiar automaticamente. Selecione o texto e copie manualmente.")}}
