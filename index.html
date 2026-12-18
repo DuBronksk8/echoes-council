@@ -290,5 +290,16 @@ function restore(event) {
   reader.readAsText(file);
 }
 </script>
+
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js")
+      .then(() => console.log("ECHOES: modo offline ativado"))
+      .catch(error => console.error("Erro no Service Worker:", error));
+  });
+}
+</script>
+
 </body>
 </html>
