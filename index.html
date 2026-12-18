@@ -8,7 +8,7 @@
 <link rel="manifest" href="/manifest.json">
 <title>ECHOES OF THE ETERNAL | Conselho</title>
 <style>
-:root {
+:root{
  --bg:#10131d;--panel:#1a2030;--line:#30394d;
  --gold:#d7b46a;--text:#f2f0e9;--muted:#a8afbf;
  --green:#73c69a;--red:#d98282;
@@ -36,11 +36,10 @@ label{display:block;color:var(--muted);font-size:12px;margin-top:10px}
 .row button{flex:1}
 .entry{border-bottom:1px solid var(--line);padding:12px 0;overflow-wrap:anywhere}
 .status{display:inline-block;padding:5px 9px;border-radius:20px;background:#30394d;font-size:11px;color:var(--text)}
-.gold{color:var(--gold)}
-.good{color:var(--green)}
-.bad{color:var(--red)}
+.gold{color:var(--gold)}.good{color:var(--green)}.bad{color:var(--red)}
 .hidden{display:none!important}
 pre{white-space:pre-wrap;overflow-wrap:anywhere}
+a{color:var(--gold)}
 footer{text-align:center;padding:25px;color:var(--muted);font-size:10px}
 </style>
 </head>
@@ -54,7 +53,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:10px}
 <div class="card">
 <h2>O Criador</h2>
 <p>Você é a autoridade máxima. O Conselho analisa, debate e recomenda. Somente você decide o que se torna cânone.</p>
-<p class="small">Protocolo Oficial de Debates v1.0 · Central v1.2</p>
+<p class="small">Protocolo Oficial de Debates v1.0 · Central v1.3</p>
 </div>
 
 <div class="tabs">
@@ -62,35 +61,23 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:10px}
 <button onclick="show('debates')">Debates</button>
 <button onclick="show('conselho')">Conselho</button>
 <button onclick="show('canon')">Cânone</button>
+<button onclick="show('auditoria')">Auditoria</button>
 <button onclick="show('backup')">Backup</button>
 </div>
 
 <section id="inicio">
 <h2>Painel de comando</h2>
 <div class="card">
-<p class="small">Debates cadastrados</p>
-<h2 id="totalDebates">0</h2>
-<p class="small">Decisões aprovadas</p>
-<h2 id="totalAprovados">0</h2>
-<p class="small">Registros no Livro do Cânone</p>
-<h2 id="totalCanon">0</h2>
+<p class="small">Debates cadastrados</p><h2 id="totalDebates">0</h2>
+<p class="small">Decisões aprovadas</p><h2 id="totalAprovados">0</h2>
+<p class="small">Registros no Livro do Cânone</p><h2 id="totalCanon">0</h2>
+<p class="small">Eventos de auditoria</p><h2 id="totalAudit">0</h2>
+<p class="small">Próximo número de debate</p><h2 id="nextNumberDisplay">001</h2>
 </div>
 <h3>Os três conselheiros</h3>
-<div class="card">
-<strong>ChatGPT</strong>
-<p class="small">Guardião do Cânone — continuidade, geografia, história e coerência.</p>
-<button onclick="openAI('https://chatgpt.com/')">Abrir ChatGPT</button>
-</div>
-<div class="card">
-<strong>Claude</strong>
-<p class="small">Crítico Narrativo — personagens, narrativa, emoção e originalidade.</p>
-<button onclick="openAI('https://claude.ai/')">Abrir Claude</button>
-</div>
-<div class="card">
-<strong>Gemini</strong>
-<p class="small">Arquiteto de Sistemas — mecânicas, MMORPG, economia e balanceamento.</p>
-<button onclick="openAI('https://gemini.google.com/')">Abrir Gemini</button>
-</div>
+<div class="card"><strong>ChatGPT</strong><p class="small">Guardião do Cânone — continuidade, geografia, história e coerência.</p><button onclick="openAI('https://chatgpt.com/')">Abrir ChatGPT</button></div>
+<div class="card"><strong>Claude</strong><p class="small">Crítico Narrativo — personagens, narrativa, emoção e originalidade.</p><button onclick="openAI('https://claude.ai/')">Abrir Claude</button></div>
+<div class="card"><strong>Gemini</strong><p class="small">Arquiteto de Sistemas — mecânicas, MMORPG, economia e balanceamento.</p><button onclick="openAI('https://gemini.google.com/')">Abrir Gemini</button></div>
 <div class="card">
 <h3>Regras permanentes</h3>
 <p class="small">1. As IAs trabalham de forma independente.</p>
@@ -109,16 +96,10 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:10px}
 </div>
 <div id="editor" hidden>
 <div class="card">
-<div class="row">
-<h3 id="debateHeading" style="flex:1">Debate</h3>
-<button class="danger" onclick="deleteDebate()">Excluir debate</button>
-</div>
-<label>Número</label>
-<input id="dNumber">
-<label>Tema</label>
-<input id="dTheme" placeholder="Tema do debate">
-<label>Proposta do criador</label>
-<textarea id="dProposal" placeholder="Descreva a proposta..."></textarea>
+<div class="row"><h3 id="debateHeading" style="flex:1">Debate</h3><button class="danger" onclick="deleteDebate()">Excluir debate</button></div>
+<label>Número</label><input id="dNumber">
+<label>Tema</label><input id="dTheme" placeholder="Tema do debate">
+<label>Proposta do criador</label><textarea id="dProposal" placeholder="Descreva a proposta..."></textarea>
 <label>Etapa atual</label>
 <select id="dStage">
 <option value="1">1 — Proposta do criador</option>
@@ -134,21 +115,16 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:10px}
 
 <div class="card">
 <h3>Respostas dos conselheiros</h3>
-<label>ChatGPT — Guardião do Cânone</label>
-<textarea id="dChat" placeholder="Cole aqui a resposta do ChatGPT..."></textarea>
-<label>Claude — Crítico Narrativo</label>
-<textarea id="dClaude" placeholder="Cole aqui a resposta do Claude..."></textarea>
-<label>Gemini — Arquiteto de Sistemas</label>
-<textarea id="dGemini" placeholder="Cole aqui a resposta do Gemini..."></textarea>
+<label>ChatGPT — Guardião do Cânone</label><textarea id="dChat" placeholder="Cole aqui a resposta do ChatGPT..."></textarea>
+<label>Claude — Crítico Narrativo</label><textarea id="dClaude" placeholder="Cole aqui a resposta do Claude..."></textarea>
+<label>Gemini — Arquiteto de Sistemas</label><textarea id="dGemini" placeholder="Cole aqui a resposta do Gemini..."></textarea>
 <button class="primary" onclick="saveDebate()">Salvar respostas</button>
 </div>
 
 <div class="card">
 <h3>Críticas cruzadas e réplicas</h3>
-<label>Críticas cruzadas</label>
-<textarea id="dCritique" placeholder="Registre as críticas entre os conselheiros..."></textarea>
-<label>Debate livre / réplicas</label>
-<textarea id="dReplies" placeholder="Registre as réplicas e argumentos..."></textarea>
+<label>Críticas cruzadas</label><textarea id="dCritique" placeholder="Registre as críticas entre os conselheiros..."></textarea>
+<label>Debate livre / réplicas</label><textarea id="dReplies" placeholder="Registre as réplicas e argumentos..."></textarea>
 <button class="primary" onclick="saveDebate()">Salvar debate</button>
 </div>
 
@@ -168,8 +144,7 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:10px}
 <option value="Todos os conselheiros">Todos os conselheiros</option>
 </select>
 <button class="primary" onclick="generatePrompt()">Gerar prompt desta etapa</button>
-<label>Prompt gerado</label>
-<textarea id="generatedPrompt" style="min-height:240px"></textarea>
+<label>Prompt gerado</label><textarea id="generatedPrompt" style="min-height:240px"></textarea>
 <button onclick="copyPrompt()">Copiar prompt</button>
 </div>
 
@@ -184,10 +159,8 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:10px}
 <option value="Adiado">Adiar</option>
 <option value="Nova rodada">Solicitar nova rodada</option>
 </select>
-<label>Justificativa e decisão formal</label>
-<textarea id="dReason" placeholder="Registre sua decisão e justificativa..."></textarea>
-<label>Texto exato aprovado para o cânone</label>
-<textarea id="dCanonText" placeholder="Preencha somente se estiver aprovando conteúdo para o cânone..."></textarea>
+<label>Justificativa e decisão formal</label><textarea id="dReason" placeholder="Registre sua decisão e justificativa..."></textarea>
+<label>Texto exato aprovado para o cânone</label><textarea id="dCanonText" placeholder="Preencha somente se estiver aprovando conteúdo para o cânone..."></textarea>
 <button class="primary" onclick="decide()">Registrar decisão do criador</button>
 <p class="small">O conteúdo só entra no Livro do Cânone após aprovação expressa e confirmação.</p>
 </div>
@@ -206,24 +179,33 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:10px}
 </div>
 <div class="card">
 <h3>Links oficiais</h3>
-<p><a href="https://chatgpt.com/" style="color:#d7b46a">ChatGPT</a></p>
-<p><a href="https://claude.ai/" style="color:#d7b46a">Claude</a></p>
-<p><a href="https://gemini.google.com/" style="color:#d7b46a">Gemini</a></p>
+<p><a href="https://chatgpt.com/">ChatGPT</a></p>
+<p><a href="https://claude.ai/">Claude</a></p>
+<p><a href="https://gemini.google.com/">Gemini</a></p>
 </div>
 </section>
 
 <section id="canon" hidden>
 <h2>Livro do Cânone</h2>
 <div class="card">
-<p class="small">Somente decisões aprovadas pelo criador aparecem aqui. Sugestões, debates pendentes, rejeições e adiamentos não entram no cânone.</p>
+<p class="small">Somente decisões aprovadas pelo criador aparecem aqui. Cada alteração aprovada preserva a versão anterior.</p>
 <div id="canonList"></div>
+</div>
+</section>
+
+<section id="auditoria" hidden>
+<h2>Livro de Auditoria</h2>
+<div class="card">
+<p class="small">Registro cronológico das operações realizadas na Central desde a instalação da versão 1.3. Os eventos são apresentados do mais recente para o mais antigo.</p>
+<p class="small" id="auditSummary">Nenhum evento registrado.</p>
+<div id="auditList"></div>
 </div>
 </section>
 
 <section id="backup" hidden>
 <h2>Segurança e backup</h2>
 <div class="card">
-<p>Exporte periodicamente todos os debates, decisões e registros canônicos.</p>
+<p>Exporte periodicamente todos os debates, decisões, versões canônicas e eventos de auditoria.</p>
 <button class="primary" onclick="exportBackup()">Exportar backup completo</button>
 <label>Restaurar backup JSON</label>
 <input type="file" id="importFile" accept=".json,application/json">
@@ -232,67 +214,153 @@ footer{text-align:center;padding:25px;color:var(--muted);font-size:10px}
 </div>
 <div class="card">
 <h3>Compatibilidade</h3>
-<p class="small">Os registros antigos da primeira versão continuam disponíveis no armazenamento do navegador. Esta versão preserva a chave antiga e cria uma área separada para os novos debates.</p>
+<p class="small">A Central mantém a chave de armazenamento da versão 1.2 e amplia a estrutura com auditoria, histórico canônico e contador sequencial. Backups antigos são aceitos; os eventos anteriores à v1.3 não podem ser reconstruídos retroativamente.</p>
+</div>
+<div class="card">
+<h3>Estado do armazenamento</h3>
+<p class="small" id="storageStatus">Verificando armazenamento...</p>
 </div>
 </section>
 </main>
+
 <footer>O CRIADOR DECIDE · O CONSELHO ANALISA · O CÂNONE É PRESERVADO</footer>
 
 <script>
 const KEY="echoes_council_v12";
-let data={debates:[],canon:[]};
+let data={debates:[],canon:[],audit:[],nextNumber:1};
 let selected=null;
 
+function uid(){
+ return "R"+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+}
+function timestamp(){
+ return new Date().toISOString();
+}
+function nextDebateNumber(){
+ return String(data.nextNumber).padStart(3,"0");
+}
+function normalizeData(obj){
+ const clean={
+  debates:Array.isArray(obj.debates)?obj.debates:[],
+  canon:Array.isArray(obj.canon)?obj.canon:[],
+  audit:Array.isArray(obj.audit)?obj.audit:[],
+  nextNumber:Number(obj.nextNumber)||1
+ };
+ clean.canon.forEach(c=>{
+  if(!Array.isArray(c.versions)){
+   c.versions=[{
+    version:1,
+    text:c.text||"",
+    decision:c.decision||"Aprovado",
+    date:c.date||timestamp()
+   }];
+  }
+ });
+ const maxNumber=clean.debates.reduce((m,d)=>Math.max(m,Number(d.number)||0),0);
+ const maxCanon=clean.canon.reduce((m,c)=>Math.max(m,Number(c.number)||0),0);
+ clean.nextNumber=Math.max(clean.nextNumber,maxNumber+1,maxCanon+1);
+ return clean;
+}
 function load(){
  try{
   const saved=JSON.parse(localStorage.getItem(KEY)||"null");
-  if(saved&&Array.isArray(saved.debates)&&Array.isArray(saved.canon))data=saved;
- }catch(e){console.error(e)}
+  if(saved&&Array.isArray(saved.debates)&&Array.isArray(saved.canon)){
+   data=normalizeData(saved);
+  }else{
+   data=normalizeData(data);
+  }
+ }catch(e){
+  console.error(e);
+  alert("Não foi possível ler os dados salvos. Não faça importações ou alterações antes de verificar seu backup.");
+ }
 }
 function persist(){
- localStorage.setItem(KEY,JSON.stringify(data));
- updateDashboard();
+ try{
+  localStorage.setItem(KEY,JSON.stringify(data));
+  updateDashboard();
+  return true;
+ }catch(e){
+  console.error(e);
+  alert("Falha ao salvar. O armazenamento pode estar cheio. Exporte um backup e libere espaço antes de continuar.");
+  return false;
+ }
 }
-function uid(){return "D"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)}
-function openAI(url){window.open(url,"_blank","noopener")}
+function auditEvent(action,description,d=null){
+ const event={
+  id:uid(),
+  date:timestamp(),
+  action,
+  description,
+  debateId:d?.id||null,
+  number:d?.number||null,
+  theme:d?.theme||null
+ };
+ data.audit.unshift(event);
+ if(data.audit.length>5000)data.audit=data.audit.slice(0,5000);
+ persist();
+}
+function openAI(url){
+ window.open(url,"_blank","noopener");
+}
 function show(id){
  document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!==id);
  if(id==="debates")renderDebates();
  if(id==="canon")renderCanon();
+ if(id==="auditoria")renderAudit();
  if(id==="inicio")updateDashboard();
+ if(id==="backup")updateStorageStatus();
 }
 function updateDashboard(){
  document.getElementById("totalDebates").textContent=data.debates.length;
  document.getElementById("totalAprovados").textContent=data.debates.filter(d=>d.decision==="Aprovado"||d.decision==="Aprovado com modificações").length;
  document.getElementById("totalCanon").textContent=data.canon.length;
+ document.getElementById("totalAudit").textContent=data.audit.length;
+ document.getElementById("nextNumberDisplay").textContent=String(data.nextNumber).padStart(3,"0");
 }
 function newDebate(){
- const n=String(Math.max(0,...data.debates.map(d=>Number(d.number)||0))+1).padStart(3,"0");
+ const n=nextDebateNumber();
  const d={
- id:uid(),number:n,theme:"",proposal:"",stage:"1",
- chat:"",claude:"",gemini:"",critique:"",replies:"",
- opinion:"",decision:"Pendente",reason:"",canonText:"",
- created:new Date().toISOString(),updated:new Date().toISOString()
+  id:uid(),number:n,theme:"",proposal:"",stage:"1",
+  chat:"",claude:"",gemini:"",critique:"",replies:"",
+  opinion:"",decision:"Pendente",reason:"",canonText:"",
+  created:timestamp(),updated:timestamp()
  };
- data.debates.unshift(d);persist();selected=d.id;renderDebates();openEditor(d);
+ data.nextNumber++;
+ data.debates.unshift(d);
+ if(!persist())return;
+ auditEvent("DEBATE_CRIADO","Criado o debate nº "+n+".",d);
+ selected=d.id;
+ renderDebates();
+ openEditor(d);
 }
 function renderDebates(){
- const list=document.getElementById("debateList");list.replaceChildren();
+ const list=document.getElementById("debateList");
+ list.replaceChildren();
  if(!data.debates.length){
-  const p=document.createElement("p");p.className="small";p.textContent="Nenhum debate cadastrado. Crie seu primeiro debate.";list.append(p);
+  const p=document.createElement("p");
+  p.className="small";p.textContent="Nenhum debate cadastrado. Crie seu primeiro debate.";
+  list.append(p);
  }
  data.debates.forEach(d=>{
   const div=document.createElement("div");div.className="entry";
-  const title=document.createElement("strong");title.textContent="Debate nº "+d.number+" — "+(d.theme||"Sem título");
-  const p=document.createElement("p");p.className="small";p.textContent="Etapa "+d.stage+" · "+d.decision;
-  const b=document.createElement("button");b.textContent="Abrir debate";b.onclick=()=>{selected=d.id;openEditor(d)};
+  const title=document.createElement("strong");
+  title.textContent="Debate nº "+d.number+" — "+(d.theme||"Sem título");
+  const p=document.createElement("p");p.className="small";
+  p.textContent="Etapa "+d.stage+" · "+d.decision;
+  const b=document.createElement("button");b.textContent="Abrir debate";
+  b.onclick=()=>{selected=d.id;openEditor(d)};
   div.append(title,p,b);list.append(div);
  });
 }
 function openEditor(d){
  document.getElementById("editor").hidden=false;
  document.getElementById("debateHeading").textContent="Debate nº "+d.number;
- const fields={dNumber:"number",dTheme:"theme",dProposal:"proposal",dStage:"stage",dChat:"chat",dClaude:"claude",dGemini:"gemini",dCritique:"critique",dReplies:"replies",dOpinion:"opinion",dDecision:"decision",dReason:"reason",dCanonText:"canonText"};
+ const fields={
+  dNumber:"number",dTheme:"theme",dProposal:"proposal",dStage:"stage",
+  dChat:"chat",dClaude:"claude",dGemini:"gemini",dCritique:"critique",
+  dReplies:"replies",dOpinion:"opinion",dDecision:"decision",
+  dReason:"reason",dCanonText:"canonText"
+ };
  Object.entries(fields).forEach(([el,key])=>document.getElementById(el).value=d[key]??"");
  document.getElementById("generatedPrompt").value="";
  document.getElementById("saveStatus").textContent="Debate carregado.";
@@ -303,21 +371,37 @@ function current(){
 }
 function saveDebate(){
  const d=current();if(!d)return;
- const fields={dNumber:"number",dTheme:"theme",dProposal:"proposal",dStage:"stage",dChat:"chat",dClaude:"claude",dGemini:"gemini",dCritique:"critique",dReplies:"replies",dOpinion:"opinion",dDecision:"decision",dReason:"reason",dCanonText:"canonText"};
- Object.entries(fields).forEach(([el,key])=>d[key]=document.getElementById(el).value);
+ const fields={
+  dNumber:"number",dTheme:"theme",dProposal:"proposal",dStage:"stage",
+  dChat:"chat",dClaude:"claude",dGemini:"gemini",dCritique:"critique",
+  dReplies:"replies",dOpinion:"opinion",dDecision:"decision",
+  dReason:"reason",dCanonText:"canonText"
+ };
+ const changed=[];
+ Object.entries(fields).forEach(([el,key])=>{
+  const value=document.getElementById(el).value;
+  if(String(d[key]??"")!==String(value??""))changed.push(key);
+  d[key]=value;
+ });
  if(!d.number.trim())d.number="000";
- d.updated=new Date().toISOString();
- persist();
+ d.updated=timestamp();
+ if(!persist())return;
+ if(changed.length){
+  auditEvent("DEBATE_EDITADO","Campos alterados: "+changed.join(", ")+".",d);
+ }
  document.getElementById("debateHeading").textContent="Debate nº "+d.number;
  document.getElementById("saveStatus").textContent="Salvo neste navegador.";
  renderDebates();
 }
 function deleteDebate(){
  const d=current();if(!d)return;
- if(!confirm("Excluir este debate permanentemente? Esta ação não pode ser desfeita."))return;
+ if(!confirm("Excluir este debate permanentemente? O evento de exclusão ficará registrado na auditoria."))return;
+ auditEvent("DEBATE_EXCLUIDO","Excluído o debate nº "+d.number+".",d);
  data.debates=data.debates.filter(x=>x.id!==selected);
- selected=null;persist();
- document.getElementById("editor").hidden=true;renderDebates();
+ selected=null;
+ if(!persist())return;
+ document.getElementById("editor").hidden=true;
+ renderDebates();
 }
 function generatePrompt(){
  saveDebate();
@@ -325,12 +409,12 @@ function generatePrompt(){
  const ai=document.getElementById("promptAI").value;
  const stage=Number(d.stage);
  const instructions={
- 1:"Avalie a proposta inicial e identifique questões, riscos e pontos que precisam de esclarecimento.",
- 2:"Faça sua análise independente. Não presuma consenso com outros conselheiros. Apresente argumentos, riscos e recomendações.",
- 3:"Analise criticamente os pareceres dos demais conselheiros. Identifique concordâncias, contradições e divergências fundamentadas.",
- 4:"Participe do debate livre. Responda aos argumentos dos outros conselheiros e apresente réplicas fundamentadas.",
- 5:"Produza um parecer consolidado. Preserve divergências não resolvidas e apresente os riscos e as alternativas.",
- 6:"Apresente os elementos necessários para a decisão do criador. Não declare uma proposta como cânone."
+  1:"Avalie a proposta inicial e identifique questões, riscos e pontos que precisam de esclarecimento.",
+  2:"Faça sua análise independente. Não presuma consenso com outros conselheiros. Apresente argumentos, riscos e recomendações.",
+  3:"Analise criticamente os pareceres dos demais conselheiros. Identifique concordâncias, contradições e divergências fundamentadas.",
+  4:"Participe do debate livre. Responda aos argumentos dos outros conselheiros e apresente réplicas fundamentadas.",
+  5:"Produza um parecer consolidado. Preserve divergências não resolvidas e apresente os riscos e as alternativas.",
+  6:"Apresente os elementos necessários para a decisão do criador. Não declare uma proposta como cânone."
  };
  let extra="";
  if(stage>=3)extra="\nPARECER CHATGPT:\n"+d.chat+"\n\nPARECER CLAUDE:\n"+d.claude+"\n\nPARECER GEMINI:\n"+d.gemini;
@@ -364,7 +448,9 @@ Entregue uma resposta organizada, fundamentada e específica para sua função n
 function copyPrompt(){
  const t=document.getElementById("generatedPrompt");
  if(!t.value)return alert("Gere um prompt primeiro.");
- navigator.clipboard.writeText(t.value).then(()=>alert("Prompt copiado.")).catch(()=>{t.select();alert("Selecione e copie manualmente.")});
+ navigator.clipboard.writeText(t.value)
+ .then(()=>alert("Prompt copiado."))
+ .catch(()=>{t.select();alert("Selecione e copie manualmente.")});
 }
 function decide(){
  saveDebate();
@@ -377,43 +463,120 @@ function decide(){
   if(!confirm("Confirma sua decisão expressa de aprovar este texto para o Livro do Cânone?"))return;
   const existing=data.canon.find(c=>c.debateId===d.id);
   if(existing){
-   if(!confirm("Já existe um registro canônico para este debate. Substituí-lo pelo texto atual?"))return;
-   existing.text=d.canonText;existing.decision=d.decision;existing.date=new Date().toISOString();
+   if(!confirm("Já existe um registro canônico para este debate. A versão atual será preservada no histórico. Deseja registrar a nova versão?"))return;
+   if(!Array.isArray(existing.versions))existing.versions=[];
+   existing.versions.push({
+    version:existing.versions.length+1,
+    text:existing.text,
+    decision:existing.decision,
+    date:existing.date||timestamp()
+   });
+   existing.text=d.canonText;
+   existing.decision=d.decision;
+   existing.date=timestamp();
+   auditEvent("CANONE_REVISAO","Nova versão canônica registrada para o debate nº "+d.number+".",d);
   }else{
    data.canon.unshift({
     id:uid(),debateId:d.id,number:d.number,theme:d.theme,
-    text:d.canonText,decision:d.decision,date:new Date().toISOString()
+    text:d.canonText,decision:d.decision,date:timestamp(),
+    versions:[{
+     version:1,text:d.canonText,decision:d.decision,date:timestamp()
+    }]
    });
+   auditEvent("CANONE_APROVADO","Texto aprovado e inserido no Livro do Cânone para o debate nº "+d.number+".",d);
   }
  }else{
   if(!confirm("Confirmar a decisão: "+d.decision+"?"))return;
+  auditEvent("DECISAO_REGISTRADA","Decisão do criador: "+d.decision+".",d);
  }
- d.updated=new Date().toISOString();
- persist();renderCanon();renderDebates();
+ d.updated=timestamp();
+ persist();
+ renderCanon();renderDebates();
  alert(approved?"Decisão registrada e texto aprovado inserido no Livro do Cânone.":"Decisão do criador registrada. Nenhum conteúdo foi adicionado ao cânone.");
 }
 function renderCanon(){
- const area=document.getElementById("canonList");area.replaceChildren();
+ const area=document.getElementById("canonList");
+ area.replaceChildren();
  if(!data.canon.length){
-  const p=document.createElement("p");p.className="small";p.textContent="O Livro do Cânone ainda não possui registros aprovados nesta versão.";area.append(p);return;
+  const p=document.createElement("p");p.className="small";
+  p.textContent="O Livro do Cânone ainda não possui registros aprovados.";
+  area.append(p);return;
  }
  data.canon.forEach(c=>{
   const div=document.createElement("div");div.className="entry";
-  const title=document.createElement("strong");title.textContent="Debate nº "+c.number+" — "+c.theme;
-  const status=document.createElement("p");status.className="small";status.textContent=c.decision+" · "+new Date(c.date).toLocaleString("pt-BR");
+  const title=document.createElement("strong");
+  title.textContent="Debate nº "+c.number+" — "+c.theme;
+  const status=document.createElement("p");status.className="small";
+  status.textContent=c.decision+" · Última versão: "+new Date(c.date).toLocaleString("pt-BR");
   const body=document.createElement("p");body.textContent=c.text;
-  div.append(title,status,body);area.append(div);
+  const versions=document.createElement("p");versions.className="small";
+  const count=Array.isArray(c.versions)?c.versions.length:1;
+  versions.textContent="Versões anteriores preservadas: "+Math.max(0,count-1);
+  div.append(title,status,body,versions);
+  if(count>1){
+   const details=document.createElement("details");
+   const summary=document.createElement("summary");summary.textContent="Consultar histórico de versões";
+   details.append(summary);
+   c.versions.forEach(v=>{
+    const p=document.createElement("p");p.className="small";
+    p.textContent="Versão "+v.version+" · "+new Date(v.date).toLocaleString("pt-BR")+" · "+v.decision+": "+v.text;
+    details.append(p);
+   });
+   div.append(details);
+  }
+  area.append(div);
  });
+}
+function renderAudit(){
+ const area=document.getElementById("auditList");
+ area.replaceChildren();
+ document.getElementById("auditSummary").textContent=data.audit.length+" evento(s) registrado(s).";
+ if(!data.audit.length){
+  const p=document.createElement("p");p.className="small";
+  p.textContent="Nenhum evento registrado desde a instalação da versão 1.3.";
+  area.append(p);return;
+ }
+ data.audit.forEach(e=>{
+  const div=document.createElement("div");div.className="entry";
+  const title=document.createElement("strong");
+  title.textContent=e.action||"EVENTO";
+  const date=document.createElement("p");date.className="small";
+  date.textContent=new Date(e.date).toLocaleString("pt-BR");
+  const description=document.createElement("p");description.textContent=e.description||"";
+  const context=document.createElement("p");context.className="small";
+  context.textContent=e.number?"Debate nº "+e.number+" — "+(e.theme||"Sem título"):"Evento geral da Central";
+  div.append(title,date,description,context);
+  area.append(div);
+ });
+}
+function updateStorageStatus(){
+ try{
+  const raw=localStorage.getItem(KEY);
+  document.getElementById("storageStatus").textContent=
+   "Armazenamento acessível. Dados encontrados: "+(raw?"sim":"não")+
+   ". Chave: "+KEY+".";
+ }catch(e){
+  document.getElementById("storageStatus").textContent="Não foi possível acessar o armazenamento local.";
+ }
 }
 function exportBackup(){
  saveDebateIfSelected();
- const backup={format:"echoes-council-v12",exported:new Date().toISOString(),data};
+ const backup={
+  format:"echoes-council-v13",
+  version:"1.3",
+  exported:timestamp(),
+  data:data
+ };
  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
  const url=URL.createObjectURL(blob);
- const a=document.createElement("a");a.href=url;a.download="echoes-council-backup-v12.json";a.click();
+ const a=document.createElement("a");
+ a.href=url;a.download="echoes-council-backup-v13.json";
+ a.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function saveDebateIfSelected(){if(selected&&current())saveDebate()}
+function saveDebateIfSelected(){
+ if(selected&&current())saveDebate();
+}
 function importBackup(){
  const file=document.getElementById("importFile").files[0];
  if(!file)return alert("Selecione um arquivo JSON.");
@@ -423,16 +586,23 @@ function importBackup(){
    const obj=JSON.parse(reader.result);
    const incoming=obj.data||obj;
    if(!Array.isArray(incoming.debates)||!Array.isArray(incoming.canon))throw Error("Formato inválido");
-   if(!confirm("A importação substituirá os debates e o cânone atuais. Você exportou um backup antes?"))return;
-   data=incoming;selected=null;persist();
+   if(!confirm("A importação substituirá os dados atuais. Você exportou um backup antes?"))return;
+   data=normalizeData(incoming);
+   selected=null;
+   if(!persist())return;
+   auditEvent("BACKUP_RESTAURADO","Backup importado e dados restaurados.");
    document.getElementById("editor").hidden=true;
-   renderDebates();renderCanon();
+   renderDebates();renderCanon();renderAudit();
    alert("Backup restaurado com sucesso.");
-  }catch(e){alert("Não foi possível importar. Verifique se o arquivo é um backup válido da Central.");}
+  }catch(e){
+   console.error(e);
+   alert("Não foi possível importar. Verifique se o arquivo é um backup válido da Central.");
+  }
  };
  reader.readAsText(file);
 }
-load();updateDashboard();
+load();
+updateDashboard();
 if("serviceWorker" in navigator){
  window.addEventListener("load",()=>{
   navigator.serviceWorker.register("/sw.js").catch(e=>console.error(e));
