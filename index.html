@@ -1,0 +1,292 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10131d">
+<title>ECHOES OF THE ETERNAL | Conselho</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:#10131d;
+  --panel:#1a2030;
+  --line:#30394d;
+  --gold:#d7b46a;
+  --text:#f2f0e9;
+  --muted:#a8afbf;
+}
+* { box-sizing:border-box }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+header {
+  padding:25px 18px;
+  text-align:center;
+  border-bottom:1px solid var(--line);
+  background:#151a27;
+}
+header h1 {
+  margin:0;
+  color:var(--gold);
+  font-size:21px;
+  letter-spacing:2px;
+}
+header p { color:var(--muted);font-size:12px }
+main { max-width:760px;margin:auto;padding:18px }
+h2 { font-size:17px;color:var(--gold) }
+.card {
+  background:var(--panel);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:16px;
+  margin:13px 0;
+}
+.grid { display:grid;grid-template-columns:1fr;gap:10px }
+button {
+  background:#29344b;
+  color:white;
+  border:1px solid #46536d;
+  padding:13px;
+  border-radius:9px;
+  font-weight:bold;
+  cursor:pointer;
+}
+button.primary { background:#80642e;border-color:var(--gold) }
+button:active { opacity:.75 }
+textarea,input,select {
+  width:100%;
+  background:#111725;
+  border:1px solid var(--line);
+  color:white;
+  padding:12px;
+  border-radius:8px;
+  margin:7px 0 12px;
+  font:inherit;
+}
+textarea { min-height:115px;resize:vertical }
+label { color:var(--muted);font-size:13px }
+.small { font-size:12px;color:var(--muted);line-height:1.5 }
+.tabs { display:flex;gap:7px;overflow:auto;margin:15px 0 }
+.tabs button { white-space:nowrap;flex:1;padding:11px 8px }
+.entry {
+  padding:12px;
+  border-bottom:1px solid var(--line);
+  overflow-wrap:anywhere;
+}
+.entry strong { color:var(--gold) }
+footer { text-align:center;padding:25px;color:var(--muted);font-size:11px }
+</style>
+</head>
+<body>
+<header>
+  <h1>ECHOES OF THE ETERNAL</h1>
+  <p>CENTRAL DE COMANDO · CONSELHO DE IAs</p>
+</header>
+<main>
+  <div class="card">
+    <h2>O Criador</h2>
+    <p>Você é a autoridade máxima do projeto. Nenhuma proposta se torna cânone sem sua aprovação.</p>
+    <p class="small">Protocolo Oficial de Debates v1.0 · Operação gratuita assistida.</p>
+  </div>
+
+  <div class="tabs">
+    <button onclick="show('inicio')">Início</button>
+    <button onclick="show('debate')">Debates</button>
+    <button onclick="show('arquivo')">Arquivo</button>
+  </div>
+
+  <section id="inicio">
+    <h2>Os três conselheiros</h2>
+    <div class="grid">
+      <div class="card">
+        <strong>ChatGPT</strong>
+        <p class="small">Guardião do Cânone · Continuidade e coerência.</p>
+        <button onclick="openAI('https://chatgpt.com/')">Abrir ChatGPT</button>
+      </div>
+      <div class="card">
+        <strong>Claude</strong>
+        <p class="small">Crítico Narrativo · Personagens e narrativa.</p>
+        <button onclick="openAI('https://claude.ai/')">Abrir Claude</button>
+      </div>
+      <div class="card">
+        <strong>Gemini</strong>
+        <p class="small">Arquiteto de Sistemas · MMORPG e mecânicas.</p>
+        <button onclick="openAI('https://gemini.google.com/')">Abrir Gemini</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="debate" hidden>
+    <h2>Novo debate</h2>
+    <label>Número do debate</label>
+    <input id="numero" value="002">
+    <label>Tema da proposta</label>
+    <input id="tema" placeholder="Qual assunto será debatido?">
+    <label>Proposta do criador</label>
+    <textarea id="proposta" placeholder="Descreva sua ideia..."></textarea>
+    <label>Etapa do protocolo</label>
+    <select id="etapa">
+      <option value="1">1 · Proposta do criador</option>
+      <option value="2">2 · Análises independentes</option>
+      <option value="3">3 · Críticas cruzadas</option>
+      <option value="4">4 · Debate livre e réplicas</option>
+      <option value="5">5 · Parecer consolidado</option>
+      <option value="6">6 · Decisão do criador</option>
+    </select>
+    <button class="primary" onclick="generate()">Gerar prompt do Conselho</button>
+    <label>Prompt gerado</label>
+    <textarea id="prompt" placeholder="O prompt aparecerá aqui..."></textarea>
+    <button onclick="copyPrompt()">Copiar prompt</button>
+    <p class="small">Envie o mesmo prompt aos três conselheiros quando a etapa exigir análises independentes. Nas críticas cruzadas, forneça também os pareceres anteriores.</p>
+  </section>
+
+  <section id="arquivo" hidden>
+    <h2>Arquivo do Conselho</h2>
+    <label>Tipo de registro</label>
+    <select id="tipo">
+      <option>Proposta</option>
+      <option>Análise ChatGPT</option>
+      <option>Análise Claude</option>
+      <option>Análise Gemini</option>
+      <option>Crítica cruzada</option>
+      <option>Parecer consolidado</option>
+      <option>Decisão do criador</option>
+      <option>Atualização do cânone</option>
+    </select>
+    <label>Título</label>
+    <input id="titulo" placeholder="Título do registro">
+    <label>Conteúdo</label>
+    <textarea id="conteudo" placeholder="Registre aqui..."></textarea>
+    <button class="primary" onclick="saveRecord()">Salvar registro</button>
+    <div id="registros"></div>
+    <button onclick="backup()">Exportar backup JSON</button>
+    <label>Importar backup JSON</label>
+    <input type="file" id="arquivoBackup" accept=".json,application/json" onchange="restore(event)">
+    <p class="small">Os registros ficam neste navegador. Exporte backups regularmente. Limpar os dados do navegador pode apagar os registros locais.</p>
+  </section>
+</main>
+<footer>O CRIADOR DECIDE · O CONSELHO ANALISA · O CÂNONE É PRESERVADO</footer>
+
+<script>
+const links = ['https://chatgpt.com/','https://claude.ai/','https://gemini.google.com/'];
+function openAI(url) { window.open(url,'_blank','noopener'); }
+function show(id) {
+  ['inicio','debate','arquivo'].forEach(x=>{
+    document.getElementById(x).hidden = x !== id;
+  });
+  if(id==='arquivo') render();
+}
+function generate() {
+  const numero = document.getElementById('numero').value;
+  const tema = document.getElementById('tema').value;
+  const proposta = document.getElementById('proposta').value;
+  const etapa = document.getElementById('etapa').value;
+  const roles = {
+    1:'Analise a proposta e identifique questões que precisam ser esclarecidas.',
+    2:'Faça uma análise independente, profunda e honesta da proposta. Não presuma consenso com outras IAs.',
+    3:'Avalie criticamente os pareceres dos outros conselheiros, identificando concordâncias e divergências reais.',
+    4:'Participe de um debate fundamentado, respondendo aos argumentos apresentados.',
+    5:'Produza um parecer consolidado, preservando divergências e riscos não resolvidos.',
+    6:'Apresente os pontos para decisão. Somente o criador pode aprovar ou rejeitar propostas.'
+  };
+  const prompt = `ECHOES OF THE ETERNAL — CONSELHO OFICIAL
+DEBATE Nº ${numero}
+TEMA: ${tema}
+
+PROTOCOLO OFICIAL DE DEBATES v1.0
+
+PROPOSTA DO CRIADOR:
+${proposta}
+
+ETAPA ${etapa}:
+${roles[etapa]}
+
+REGRAS:
+- O criador é a autoridade máxima.
+- Nenhuma sugestão vira cânone sem aprovação expressa.
+- Discorde quando houver motivos reais.
+- Não crie consenso artificial.
+- Preserve decisões anteriores e identifique contradições.
+- Separe fatos canônicos, hipóteses e sugestões.
+- Seja específico, crítico e construtivo.
+
+Entregue seu parecer com argumentos, riscos, lacunas e recomendações.`;
+  document.getElementById('prompt').value = prompt;
+}
+function copyPrompt() {
+  const p=document.getElementById('prompt');
+  if(!p.value) return alert('Gere um prompt primeiro.');
+  navigator.clipboard.writeText(p.value).then(()=>alert('Prompt copiado!')).catch(()=>alert('Selecione e copie o texto manualmente.'));
+}
+function getRecords() {
+  try { return JSON.parse(localStorage.getItem('echoes_records')||'[]'); }
+  catch(e) { return []; }
+}
+function saveRecord() {
+  const title=document.getElementById('titulo').value.trim();
+  const content=document.getElementById('conteudo').value.trim();
+  if(!title||!content) return alert('Preencha título e conteúdo.');
+  const records=getRecords();
+  records.unshift({
+    type:document.getElementById('tipo').value,
+    title,content,date:new Date().toISOString()
+  });
+  localStorage.setItem('echoes_records',JSON.stringify(records));
+  document.getElementById('titulo').value='';
+  document.getElementById('conteudo').value='';
+  render();
+  alert('Registro salvo neste navegador.');
+}
+function render() {
+  const area=document.getElementById('registros');
+  area.innerHTML='';
+  getRecords().forEach((r,i)=>{
+    const div=document.createElement('div');
+    div.className='entry';
+    const strong=document.createElement('strong');
+    strong.textContent=r.type+' · '+r.title;
+    const p=document.createElement('p');
+    p.className='small';
+    p.textContent=new Date(r.date).toLocaleString('pt-BR');
+    const body=document.createElement('p');
+    body.textContent=r.content;
+    const del=document.createElement('button');
+    del.textContent='Excluir';
+    del.onclick=()=>{ if(confirm('Excluir este registro?')) {
+      const data=getRecords();data.splice(i,1);
+      localStorage.setItem('echoes_records',JSON.stringify(data));render();
+    }};
+    div.append(strong,p,body,del);
+    area.append(div);
+  });
+}
+function backup() {
+  const blob=new Blob([JSON.stringify(getRecords(),null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='echoes-council-backup.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+function restore(event) {
+  const file=event.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try {
+      const data=JSON.parse(reader.result);
+      if(!Array.isArray(data)||!data.every(r=>r&&typeof r.title==='string'&&typeof r.content==='string')) throw Error();
+      if(!confirm('Importar backup e substituir os registros atuais?'))return;
+      localStorage.setItem('echoes_records',JSON.stringify(data));
+      render();alert('Backup importado.');
+    } catch(e) { alert('Arquivo de backup inválido.'); }
+  };
+  reader.readAsText(file);
+}
+</script>
+</body>
+</html>
