@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "echoes-council-v1";
+const CACHE_NAME = "echoes-council-v2";
 
 const FILES = [
   "/",
