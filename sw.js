@@ -1,5 +1,5 @@
 
-const CACHE_NAME = "echoes-council-v2";
+const CACHE_NAME = "echoes-council-v1.4.1";
 
 const FILES = [
   "/",
@@ -10,22 +10,43 @@ const FILES = [
 
 self.addEventListener("install", event => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(cache => cache.addAll(FILES))
+    (async () => {
+      const cache = await caches.open(CACHE_NAME);
+
+      // Arquivos são adicionados individualmente.
+      // A falha de um arquivo opcional não impede a instalação.
+      await Promise.all(
+        FILES.map(async file => {
+          try {
+            await cache.add(file);
+          } catch (error) {
+            console.warn("Falha ao armazenar:", file, error);
+          }
+        })
+      );
+
+      await self.skipWaiting();
+    })()
   );
-  self.skipWaiting();
 });
 
 self.addEventListener("activate", event => {
   event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
+    (async () => {
+      const keys = await caches.keys();
+
+      await Promise.all(
         keys
-          .filter(key => key.startsWith("echoes-council-") && key !== CACHE_NAME)
+          .filter(key =>
+            key.startsWith("echoes-council-") &&
+            key !== CACHE_NAME
+          )
           .map(key => caches.delete(key))
-      )
-    )
+      );
+
+      await self.clients.claim();
+    })()
   );
-  self.clients.claim();
 });
 
 self.addEventListener("fetch", event => {
@@ -37,34 +58,71 @@ self.addEventListener("fetch", event => {
 
   if (url.origin !== self.location.origin) return;
 
+  // NAVEGAÇÃO: NETWORK FIRST
   if (request.mode === "navigate") {
     event.respondWith(
-      fetch(request)
-        .then(response => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put("/", copy));
+      (async () => {
+        try {
+          const response = await fetch(request);
+
+          if (response.ok) {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(request, response.clone());
+
+            if (url.pathname === "/") {
+              await cache.put("/index.html", response.clone());
+            }
+          }
+
           return response;
-        })
-        .catch(async () => {
-          return (await caches.match(request)) ||
-                 (await caches.match("/")) ||
-                 (await caches.match("/index.html"));
-        })
+        } catch (error) {
+          return (
+            await caches.match(request) ||
+            await caches.match("/") ||
+            await caches.match("/index.html") ||
+            new Response(
+              "Central indisponível offline.",
+              {
+                status: 503,
+                headers: {
+                  "Content-Type": "text/plain; charset=utf-8"
+                }
+              }
+            )
+          );
+        }
+      })()
     );
+
     return;
   }
 
+  // OUTROS ARQUIVOS: STALE WHILE REVALIDATE
   event.respondWith(
-    caches.match(request).then(cached => {
-      if (cached) return cached;
+    (async () => {
+      const cached = await caches.match(request);
 
-      return fetch(request).then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then(cache => cache.put(request, copy));
-        }
-        return response;
-      });
-    })
+      const networkUpdate = fetch(request)
+        .then(async response => {
+          if (response.ok) {
+            const cache = await caches.open(CACHE_NAME);
+            await cache.put(request, response.clone());
+          }
+
+          return response;
+        });
+
+      if (cached) {
+        event.waitUntil(
+          networkUpdate.catch(error => {
+            console.warn("Atualização de cache falhou:", error);
+          })
+        );
+
+        return cached;
+      }
+
+      return networkUpdate;
+    })()
   );
 });
