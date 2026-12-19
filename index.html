@@ -174,8 +174,10 @@ function roomSaveResponse(){
       (d.proposalNotes ? d.proposalNotes + "\n\n" : "") +
       "[" + AI_NAMES[ai] + "]\n" + response;
 
-  }else if(stage === 2){
-    d[ai] = response;
+    }else if(stage === 2){
+    const stamp = new Date().toLocaleString("pt-BR");
+    const entry = "[" + AI_NAMES[ai] + " · " + stamp + "]\n" + response;
+    d[ai] = d[ai] ? d[ai] + "\n\n---\n\n" + entry : entry;
 
   }else if(stage === 3){
     d.critique =
