@@ -1,5 +1,4 @@
-
-const CACHE_NAME = "echoes-council-v1.4.1";
+const CACHE_NAME = "echoes-council-v1.4.2";
 
 const FILES = [
   "/",
@@ -57,6 +56,7 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
 
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith("/api/")) return;
 
   // NAVEGAÇÃO: NETWORK FIRST
   if (request.mode === "navigate") {
