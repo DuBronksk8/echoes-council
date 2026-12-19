@@ -24,9 +24,9 @@ a{color:var(--gold)}footer{text-align:center;padding:25px;color:var(--muted);fon
 </style>
 </head>
 <body>
-<header><h1>ECHOES OF THE ETERNAL</h1><p>CENTRAL DE COMANDO · CONSELHO DE IAs · CENTRAL 1.4</p></header>
+<header><h1>ECHOES OF THE ETERNAL</h1><p>CENTRAL DE COMANDO · CONSELHO DE IAs · CENTRAL 1.5</p></header>
 <main>
-<div class="card"><h2>O Criador</h2><p>Você é a autoridade máxima. O Conselho analisa, debate e recomenda. Somente você decide o que se torna cânone.</p><p class="small">Protocolo Oficial de Debates v1.0 · Central 1.4</p></div>
+<div class="card"><h2>O Criador</h2><p>Você é a autoridade máxima. O Conselho analisa, debate e recomenda. Somente você decide o que se torna cânone.</p><p class="small">Protocolo Oficial de Debates v1.0 · Central 1.5</p></div>
 <div class="tabs">
 <button onclick="show('inicio')">Início</button><button onclick="show('debates')">Debates</button><button onclick="show('sala')">Sala de Deliberação</button><button onclick="show('conselho')">Conselho</button><button onclick="show('canon')">Cânone</button><button onclick="show('auditoria')">Auditoria</button><button onclick="show('backup')">Backup</button>
 </div>
@@ -69,9 +69,10 @@ a{color:var(--gold)}footer{text-align:center;padding:25px;color:var(--muted);fon
 <section id="conselho" hidden><h2>Protocolo oficial</h2><div class="card"><p><strong>Etapa 1:</strong> Proposta do criador.</p><p><strong>Etapa 2:</strong> Análises independentes.</p><p><strong>Etapa 3:</strong> Críticas cruzadas.</p><p><strong>Etapa 4:</strong> Debate livre e réplicas.</p><p><strong>Etapa 5:</strong> Parecer consolidado.</p><p><strong>Etapa 6:</strong> Decisão expressa do criador.</p></div><div class="card"><h3>Links oficiais</h3><p><a href="https://chatgpt.com/" target="_blank" rel="noopener">ChatGPT</a></p><p><a href="https://claude.ai/" target="_blank" rel="noopener">Claude</a></p><p><a href="https://gemini.google.com/" target="_blank" rel="noopener">Gemini</a></p></div></section>
 <section id="canon" hidden><h2>Livro do Cânone</h2><div class="card"><p class="small">Somente decisões aprovadas pelo criador aparecem aqui. Cada versão aprovada é preservada.</p><div id="canonList"></div></div></section>
 <section id="auditoria" hidden><h2>Livro de Auditoria</h2><div class="card"><p class="small">Registro cronológico das operações realizadas na Central. Os eventos são apresentados do mais recente para o mais antigo.</p><p class="small" id="auditSummary">Nenhum evento registrado.</p><div id="auditList"></div></div></section>
-<section id="backup" hidden><h2>Segurança e backup</h2><div class="card"><p>Exporte periodicamente todos os debates, decisões, versões canônicas e eventos de auditoria.</p><button class="primary" onclick="exportBackup()">Exportar backup completo</button><label>Restaurar backup JSON</label><input type="file" id="importFile" accept=".json,application/json"><button onclick="importBackup()">Importar backup</button><p class="small">A importação substitui os dados atuais. Exporte um backup antes de restaurar outro arquivo.</p></div><div class="card"><h3>Compatibilidade</h3><p class="small">A Central mantém a chave de armazenamento echoes_council_v12. Backups v1.2 e v1.3 são normalizados. A versão 1.4 acrescenta a Sala de Deliberação sem exigir migração destrutiva.</p></div><div class="card"><h3>Estado do armazenamento</h3><p class="small" id="storageStatus">Verificando armazenamento...</p></div></section>
+<section id="backup" hidden><h2>Segurança e backup</h2><div class="card"><p>Exporte periodicamente todos os debates, decisões, versões canônicas e eventos de auditoria.</p><button class="primary" onclick="exportBackup()">Exportar backup completo</button><label>Restaurar backup JSON</label><input type="file" id="importFile" accept=".json,application/json"><button onclick="importBackup()">Importar backup</button><p class="small">A importação substitui os dados atuais. Exporte um backup antes de restaurar outro arquivo.</p></div><div class="card"><h3>Compatibilidade</h3><p class="small">A Central mantém a chave de armazenamento echoes_council_v12. Backups v1.2 e v1.3 são normalizados. A versão 1.4 acrescenta a Sala de Deliberação sem exigir migração destrutiva; a 1.5 adiciona sincronização com Neon em Preview.</p></div><div class="card"><h3>Estado do armazenamento</h3><p class="small" id="storageStatus">Verificando armazenamento...</p></div></section>
 </main>
 <footer>O CRIADOR DECIDE · O CONSELHO ANALISA · O CÂNONE É PRESERVADO</footer>
+<script src="/api-client.js"></script>
 <script>
 const KEY="echoes_council_v12";
 let data={debates:[],canon:[],audit:[],nextNumber:1};let selected=null;
@@ -88,16 +89,101 @@ function normalizeData(obj){
 }
 function load(){try{const saved=JSON.parse(localStorage.getItem(KEY)||"null");if(saved&&Array.isArray(saved.debates)&&Array.isArray(saved.canon))data=normalizeData(saved);else data=normalizeData(data)}catch(e){console.error(e);alert("Não foi possível ler os dados salvos. Não importe arquivos antes de verificar seu backup.")}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(data));updateDashboard();return true}catch(e){console.error(e);alert("Falha ao salvar. Exporte um backup e verifique o armazenamento.");return false}}
+
+function mapDbDebate(row){
+ const extra=(row.data&&typeof row.data==="object")?row.data:{};
+ return{
+  id:row.id,
+  number:extra.number||"000",
+  theme:row.title||extra.theme||"",
+  proposal:row.topic||extra.proposal||"",
+  stage:String(row.stage||extra.stage||"1"),
+  chat:extra.chat||"",
+  claude:extra.claude||"",
+  gemini:extra.gemini||"",
+  critique:extra.critique||"",
+  replies:extra.replies||"",
+  opinion:extra.opinion||"",
+  proposalNotes:extra.proposalNotes||"",
+  decisionPrep:extra.decisionPrep||"",
+  decision:extra.decision||"Pendente",
+  reason:extra.reason||"",
+  canonText:extra.canonText||"",
+  created:row.created_at||extra.created||timestamp(),
+  updated:row.updated_at||extra.updated||timestamp()
+ };
+}
+
+async function syncFromServer(){
+ if(!window.EchoesAPI)return;
+ try{
+  const [remoteDebates,remoteCanon]=await Promise.all([
+   window.EchoesAPI.listDebates().catch(()=>null),
+   window.EchoesAPI.listCanon().catch(()=>null)
+  ]);
+  let changed=false;
+  if(Array.isArray(remoteDebates)&&remoteDebates.length){
+   const mapped=remoteDebates.map(mapDbDebate);
+   const byId=new Map(data.debates.map(d=>[d.id,d]));
+   mapped.forEach(r=>byId.set(r.id,{...(byId.get(r.id)||{}),...r}));
+   data.debates=Array.from(byId.values());
+   changed=true;
+  }
+  if(Array.isArray(remoteCanon)&&remoteCanon.length){
+   const mappedCanon=remoteCanon.map(c=>({
+    id:c.id,
+    debateId:c.debate_id||null,
+    number:c.number||"000",
+    theme:c.title||"",
+    text:c.content||"",
+    decision:c.status||"Aprovado",
+    date:c.created_at||timestamp(),
+    versions:[{version:1,text:c.content||"",decision:c.status||"Aprovado",date:c.created_at||timestamp()}]
+   }));
+   if(!data.canon.length){data.canon=mappedCanon;changed=true;}
+  }
+  if(changed){
+   data=normalizeData(data);
+   localStorage.setItem(KEY,JSON.stringify(data));
+   updateDashboard();
+   renderDebates();
+   renderCanon();
+  }
+ }catch(err){console.warn("Sync inicial falhou (modo local ativo):",err);}
+}
+
+async function syncDebateToServer(d,isNew=false){
+ if(!window.EchoesAPI||!d)return;
+ const payload={
+  id:d.id,
+  title:d.theme||("Debate nº "+d.number),
+  topic:d.proposal||"",
+  status:d.decision||"em_andamento",
+  stage:Number(d.stage)||1,
+  data:{
+   number:d.number,chat:d.chat,claude:d.claude,gemini:d.gemini,
+   critique:d.critique,replies:d.replies,opinion:d.opinion,
+   proposalNotes:d.proposalNotes,decisionPrep:d.decisionPrep,
+   decision:d.decision,reason:d.reason,canonText:d.canonText,
+   created:d.created,updated:d.updated
+  }
+ };
+ try{
+  if(isNew)await window.EchoesAPI.createDebate(payload);
+  else await window.EchoesAPI.updateDebate(payload);
+ }catch(err){console.warn("Falha ao sincronizar debate com Neon:",err);}
+}
+
 function auditEvent(action,description,d=null){data.audit.unshift({id:uid(),date:timestamp(),action,description,debateId:d?.id||null,number:d?.number||null,theme:d?.theme||null});if(data.audit.length>5000)data.audit=data.audit.slice(0,5000);persist()}
 function openAI(url){window.open(url,"_blank","noopener")}
 function show(id){document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!==id);if(id==="debates")renderDebates();if(id==="sala")roomRefreshDebates();if(id==="canon")renderCanon();if(id==="auditoria")renderAudit();if(id==="inicio")updateDashboard();if(id==="backup")updateStorageStatus()}
 function updateDashboard(){document.getElementById("totalDebates").textContent=data.debates.length;document.getElementById("totalAprovados").textContent=data.debates.filter(d=>d.decision==="Aprovado"||d.decision==="Aprovado com modificações").length;document.getElementById("totalCanon").textContent=data.canon.length;document.getElementById("totalAudit").textContent=data.audit.length;document.getElementById("nextNumberDisplay").textContent=String(data.nextNumber).padStart(3,"0")}
-function newDebate(){const n=nextDebateNumber(),d={id:uid(),number:n,theme:"",proposal:"",stage:"1",chat:"",claude:"",gemini:"",critique:"",replies:"",opinion:"",decision:"Pendente",reason:"",canonText:"",created:timestamp(),updated:timestamp()};data.nextNumber++;data.debates.unshift(d);if(!persist())return;auditEvent("DEBATE_CRIADO","Criado o debate nº "+n+".",d);selected=d.id;renderDebates();openEditor(d)}
+function newDebate(){const n=nextDebateNumber(),d={id:uid(),number:n,theme:"",proposal:"",stage:"1",chat:"",claude:"",gemini:"",critique:"",replies:"",opinion:"",decision:"Pendente",reason:"",canonText:"",created:timestamp(),updated:timestamp()};data.nextNumber++;data.debates.unshift(d);if(!persist())return;auditEvent("DEBATE_CRIADO","Criado o debate nº "+n+".",d);selected=d.id;renderDebates();openEditor(d);syncDebateToServer(d,true)}
 function renderDebates(){const list=document.getElementById("debateList");list.replaceChildren();if(!data.debates.length){const p=document.createElement("p");p.className="small";p.textContent="Nenhum debate cadastrado. Crie seu primeiro debate.";list.append(p)}data.debates.forEach(d=>{const div=document.createElement("div");div.className="entry";const title=document.createElement("strong");title.textContent="Debate nº "+d.number+" — "+(d.theme||"Sem título");const p=document.createElement("p");p.className="small";p.textContent="Etapa "+d.stage+" · "+d.decision;const b=document.createElement("button");b.textContent="Abrir debate";b.onclick=()=>{selected=d.id;openEditor(d)};div.append(title,p,b);list.append(div)})}
 const FIELD_MAP={dNumber:"number",dTheme:"theme",dProposal:"proposal",dStage:"stage",dChat:"chat",dClaude:"claude",dGemini:"gemini",dCritique:"critique",dReplies:"replies",dOpinion:"opinion",dDecision:"decision",dReason:"reason",dCanonText:"canonText"};
 function openEditor(d){document.getElementById("editor").hidden=false;document.getElementById("debateHeading").textContent="Debate nº "+d.number;Object.entries(FIELD_MAP).forEach(([el,key])=>document.getElementById(el).value=d[key]??"");document.getElementById("generatedPrompt").value="";document.getElementById("saveStatus").textContent="Debate carregado.";window.scrollTo({top:0,behavior:"smooth"})}
 function current(){return data.debates.find(d=>d.id===selected)}
-function saveDebate(){const d=current();if(!d)return;const changed=[];Object.entries(FIELD_MAP).forEach(([el,key])=>{const value=document.getElementById(el).value;if(String(d[key]??"")!==String(value??""))changed.push(key);d[key]=value});if(!d.number.trim())d.number="000";d.updated=timestamp();if(!persist())return;if(changed.length)auditEvent("DEBATE_EDITADO","Campos alterados: "+changed.join(", ")+".",d);document.getElementById("debateHeading").textContent="Debate nº "+d.number;document.getElementById("saveStatus").textContent="Salvo neste navegador.";renderDebates()}
+function saveDebate(){const d=current();if(!d)return;const changed=[];Object.entries(FIELD_MAP).forEach(([el,key])=>{const value=document.getElementById(el).value;if(String(d[key]??"")!==String(value??""))changed.push(key);d[key]=value});if(!d.number.trim())d.number="000";d.updated=timestamp();if(!persist())return;if(changed.length)auditEvent("DEBATE_EDITADO","Campos alterados: "+changed.join(", ")+".",d);document.getElementById("debateHeading").textContent="Debate nº "+d.number;document.getElementById("saveStatus").textContent="Salvo localmente e sincronizando com Neon...";renderDebates();syncDebateToServer(d,false).then(()=>{const el=document.getElementById("saveStatus");if(el&&selected===d.id)el.textContent="Salvo localmente e sincronizado com Neon."})}
 function deleteDebate(){const d=current();if(!d)return;if(!confirm("Excluir este debate permanentemente? O evento ficará registrado na auditoria."))return;auditEvent("DEBATE_EXCLUIDO","Excluído o debate nº "+d.number+".",d);data.debates=data.debates.filter(x=>x.id!==selected);selected=null;if(!persist())return;document.getElementById("editor").hidden=true;renderDebates()}
 function buildPrompt(d,ai,stage){
  const instructions={1:"Avalie a proposta inicial e identifique questões, riscos e pontos que precisam de esclarecimento.",2:"Faça sua análise independente. Não presuma consenso com outros conselheiros. Apresente argumentos, riscos e recomendações.",3:"Analise criticamente os pareceres dos demais conselheiros. Identifique concordâncias, contradições e divergências fundamentadas.",4:"Participe do debate livre. Responda aos argumentos dos outros conselheiros e apresente réplicas fundamentadas.",5:"Produza um parecer consolidado. Preserve divergências não resolvidas e apresente riscos e alternativas.",6:"Apresente os elementos necessários para a decisão do criador. Não declare uma proposta como cânone."};
@@ -132,18 +218,29 @@ function decide(){
  const approved=d.decision==="Aprovado"||d.decision==="Aprovado com modificações";
  if(approved){if(!d.canonText.trim())return alert("Para aprovar, escreva o texto exato que entrará no cânone.");if(!confirm("Confirma sua decisão expressa de aprovar este texto para o Livro do Cânone?"))return;
   const existing=data.canon.find(c=>c.debateId===d.id),now=timestamp();
-  if(existing){if(!confirm("Já existe um registro canônico para este debate. Deseja registrar uma nova versão, preservando as anteriores?"))return;if(!Array.isArray(existing.versions))existing.versions=[{version:1,text:existing.text||"",decision:existing.decision||"Aprovado",date:existing.date||now}];const last=existing.versions[existing.versions.length-1];if(last.text!==d.canonText||last.decision!==d.decision){existing.versions.push({version:existing.versions.length+1,text:d.canonText,decision:d.decision,date:now})}existing.text=d.canonText;existing.decision=d.decision;existing.date=now;auditEvent("CANONE_REVISAO","Nova versão canônica registrada para o debate nº "+d.number+".",d)}
-  else{data.canon.unshift({id:uid(),debateId:d.id,number:d.number,theme:d.theme,text:d.canonText,decision:d.decision,date:now,versions:[{version:1,text:d.canonText,decision:d.decision,date:now}]});auditEvent("CANONE_APROVADO","Texto aprovado e inserido no Livro do Cânone para o debate nº "+d.number+".",d)}
+  let canonEntry;
+  if(existing){if(!confirm("Já existe um registro canônico para este debate. Deseja registrar uma nova versão, preservando as anteriores?"))return;if(!Array.isArray(existing.versions))existing.versions=[{version:1,text:existing.text||"",decision:existing.decision||"Aprovado",date:existing.date||now}];const last=existing.versions[existing.versions.length-1];if(last.text!==d.canonText||last.decision!==d.decision){existing.versions.push({version:existing.versions.length+1,text:d.canonText,decision:d.decision,date:now})}existing.text=d.canonText;existing.decision=d.decision;existing.date=now;canonEntry=existing;auditEvent("CANONE_REVISAO","Nova versão canônica registrada para o debate nº "+d.number+".",d)}
+  else{canonEntry={id:uid(),debateId:d.id,number:d.number,theme:d.theme,text:d.canonText,decision:d.decision,date:now,versions:[{version:1,text:d.canonText,decision:d.decision,date:now}]};data.canon.unshift(canonEntry);auditEvent("CANONE_APROVADO","Texto aprovado e inserido no Livro do Cânone para o debate nº "+d.number+".",d)}
+  if(window.EchoesAPI){
+   window.EchoesAPI.publishCanon({
+    id:canonEntry.id,
+    debate_id:d.id,
+    version:"v"+canonEntry.versions.length,
+    title:d.theme||("Debate nº "+d.number),
+    content:d.canonText,
+    status:d.decision
+   }).catch(err=>console.warn("Falha ao publicar cânone no Neon:",err));
+  }
  }else{if(!confirm("Confirmar a decisão: "+d.decision+"?"))return;auditEvent("DECISAO_REGISTRADA","Decisão do criador: "+d.decision+".",d)}
- d.updated=timestamp();persist();renderCanon();renderDebates();alert(approved?"Decisão registrada e texto aprovado inserido no Livro do Cânone.":"Decisão do criador registrada. Nenhum conteúdo foi adicionado ao cânone.")
+ d.updated=timestamp();persist();syncDebateToServer(d,false);renderCanon();renderDebates();alert(approved?"Decisão registrada e texto aprovado inserido no Livro do Cânone.":"Decisão do criador registrada. Nenhum conteúdo foi adicionado ao cânone.")
 }
 function renderCanon(){const area=document.getElementById("canonList");area.replaceChildren();if(!data.canon.length){const p=document.createElement("p");p.className="small";p.textContent="O Livro do Cânone ainda não possui registros aprovados.";area.append(p);return}
  data.canon.forEach(c=>{const div=document.createElement("div");div.className="entry";const title=document.createElement("strong");title.textContent="Debate nº "+c.number+" — "+(c.theme||"Sem título");const status=document.createElement("p");status.className="small";status.textContent=c.decision+" · Última versão: "+new Date(c.date).toLocaleString("pt-BR");const body=document.createElement("p");body.textContent=c.text;div.append(title,status,body);const versions=Array.isArray(c.versions)?c.versions:[];const info=document.createElement("p");info.className="small";info.textContent="Versões registradas: "+versions.length+" · Anteriores: "+Math.max(0,versions.length-1);div.append(info);if(versions.length){const details=document.createElement("details"),summary=document.createElement("summary");summary.textContent="Consultar histórico de versões";details.append(summary);versions.forEach(v=>{const p=document.createElement("p");p.className="small";p.textContent="Versão "+v.version+" · "+new Date(v.date).toLocaleString("pt-BR")+" · "+v.decision+": "+v.text;details.append(p)});div.append(details)}area.append(div)})
 }
 function renderAudit(){const area=document.getElementById("auditList");area.replaceChildren();document.getElementById("auditSummary").textContent=data.audit.length+" evento(s) registrado(s).";if(!data.audit.length){const p=document.createElement("p");p.className="small";p.textContent="Nenhum evento registrado.";area.append(p);return}data.audit.forEach(e=>{const div=document.createElement("div");div.className="entry";const title=document.createElement("strong");title.textContent=e.action||"EVENTO";const date=document.createElement("p");date.className="small";date.textContent=new Date(e.date).toLocaleString("pt-BR");const desc=document.createElement("p");desc.textContent=e.description||"";const ctx=document.createElement("p");ctx.className="small";ctx.textContent=e.number?"Debate nº "+e.number+" — "+(e.theme||"Sem título"):"Evento geral da Central";div.append(title,date,desc,ctx);area.append(div)})}
-function updateStorageStatus(){try{const raw=localStorage.getItem(KEY);document.getElementById("storageStatus").textContent="Armazenamento acessível. Dados encontrados: "+(raw?"sim":"não")+". Chave: "+KEY+"."}catch(e){document.getElementById("storageStatus").textContent="Não foi possível acessar o armazenamento local."}}
+function updateStorageStatus(){try{const raw=localStorage.getItem(KEY);document.getElementById("storageStatus").textContent="Armazenamento acessível. Dados encontrados: "+(raw?"sim":"não")+". Chave: "+KEY+" (sincronização Neon ativa em Preview)."}catch(e){document.getElementById("storageStatus").textContent="Não foi possível acessar o armazenamento local."}}
 function saveDebateIfSelected(){if(selected&&current())saveDebate()}
-function exportBackup(){saveDebateIfSelected();const backup={format:"echoes-council-v14",version:"1.4",exported:timestamp(),data:data};const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="echoes-council-backup-v14.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);auditEvent("BACKUP_EXPORTADO","Backup completo v1.4 exportado.")}
+function exportBackup(){saveDebateIfSelected();const backup={format:"echoes-council-v15",version:"1.5",exported:timestamp(),data:data};const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="echoes-council-backup-v15.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);auditEvent("BACKUP_EXPORTADO","Backup completo v1.5 exportado.")}
 function importBackup(){const file=document.getElementById("importFile").files[0];if(!file)return alert("Selecione um arquivo JSON.");const reader=new FileReader();reader.onload=()=>{try{const obj=JSON.parse(reader.result),incoming=obj.data||obj;if(!Array.isArray(incoming.debates)||!Array.isArray(incoming.canon))throw Error("Formato inválido");if(!confirm("A importação substituirá os dados atuais. Você exportou um backup antes?"))return;data=normalizeData(incoming);selected=null;if(!persist())return;auditEvent("BACKUP_RESTAURADO","Backup importado e dados restaurados.");document.getElementById("editor").hidden=true;renderDebates();renderCanon();renderAudit();roomRefreshDebates();alert("Backup restaurado com sucesso.")}catch(e){console.error(e);alert("Não foi possível importar. Verifique se o arquivo é um backup válido da Central.")}};reader.readAsText(file)}
 function roomRefreshDebates(){const sel=document.getElementById("roomDebate"),previous=sel.value;sel.replaceChildren();const first=document.createElement("option");first.value="";first.textContent="Selecione um debate";sel.append(first);data.debates.forEach(d=>{const o=document.createElement("option");o.value=d.id;o.textContent="Nº "+d.number+" — "+(d.theme||"Sem título");sel.append(o)});if(data.debates.some(d=>d.id===previous))sel.value=previous;else if(selected&&data.debates.some(d=>d.id===selected))sel.value=selected;roomLoadDebate()}
 function roomCurrent(){return data.debates.find(d=>d.id===document.getElementById("roomDebate").value)}
@@ -173,27 +270,22 @@ function roomSaveResponse(){
     d.proposalNotes =
       (d.proposalNotes ? d.proposalNotes + "\n\n" : "") +
       "[" + AI_NAMES[ai] + "]\n" + response;
-
-    }else if(stage === 2){
+  }else if(stage === 2){
     const stamp = new Date().toLocaleString("pt-BR");
     const entry = "[" + AI_NAMES[ai] + " · " + stamp + "]\n" + response;
     d[ai] = d[ai] ? d[ai] + "\n\n---\n\n" + entry : entry;
-
   }else if(stage === 3){
     d.critique =
       (d.critique ? d.critique + "\n\n" : "") +
       "[" + AI_NAMES[ai] + "]\n" + response;
-
   }else if(stage === 4){
     d.replies =
       (d.replies ? d.replies + "\n\n" : "") +
       "[" + AI_NAMES[ai] + "]\n" + response;
-
   }else if(stage === 5){
     d.opinion =
       (d.opinion ? d.opinion + "\n\n" : "") +
       "[" + AI_NAMES[ai] + "]\n" + response;
-
   }else if(stage === 6){
     d.decisionPrep =
       (d.decisionPrep ? d.decisionPrep + "\n\n" : "") +
@@ -212,16 +304,30 @@ function roomSaveResponse(){
     d
   );
 
+  if(window.EchoesAPI){
+   window.EchoesAPI.createRun({
+    debate_id:d.id,
+    stage:stage,
+    model:AI_NAMES[ai],
+    input:{prompt:document.getElementById("roomPrompt").value||""},
+    output:{response:response},
+    status:"concluido"
+   }).catch(err=>console.warn("Falha ao registrar run no Neon:",err));
+  }
+  syncDebateToServer(d,false);
+
   document.getElementById("roomStatus").textContent =
     "Resposta salva no debate nº " + d.number +
-    ". Os pareceres originais foram preservados.";
+    ". Sincronizando com Neon...";
 
   document.getElementById("roomResponse").value = "";
 
   renderDebates();
 }
 
+load();
+updateDashboard();
+syncFromServer();
 </script>
- <script src="/api-client.js"></script>
 </body>
 </html>
