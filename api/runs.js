@@ -13,15 +13,13 @@ export default async function handler(req, res) {
 
       if (debate_id) {
         const result = await query(
-          'SELECT * FROM runs WHERE debate_id = $1 ORDER BY created_at ASC',
+          'SELECT * FROM runs WHERE debate_id = $1',
           [debate_id]
         );
         return res.status(200).json({ ok: true, runs: result.rows });
       }
 
-      const result = await query(
-        'SELECT * FROM runs ORDER BY created_at DESC'
-      );
+      const result = await query('SELECT * FROM runs');
       return res.status(200).json({ ok: true, runs: result.rows });
     }
 
@@ -48,12 +46,6 @@ export default async function handler(req, res) {
           output ? JSON.stringify(output) : '{}',
           status ?? 'concluido',
         ]
-      );
-
-      await query(
-        `INSERT INTO audit_log (id, debate_id, action, description)
-         VALUES ($1, $2, $3, $4)`,
-        [newId('log'), debate_id, 'CREATE_RUN', `Execução registada na etapa ${stage ?? 1}`]
       );
 
       return res.status(201).json({ ok: true, run: result.rows[0] });
