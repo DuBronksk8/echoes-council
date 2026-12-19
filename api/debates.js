@@ -9,13 +9,11 @@ export default async function handler(req, res) {
   try {
     // GET: listar todos os debates
     if (req.method === 'GET') {
-      const result = await query(
-        'SELECT * FROM debates ORDER BY created_at DESC'
-      );
+      const result = await query('SELECT * FROM debates');
       return res.status(200).json({ ok: true, debates: result.rows });
     }
 
-    // POST: criar um novo debate
+    // POST: criar ou atualizar (upsert) um debate
     if (req.method === 'POST') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body) : (req.body || {});
       const id = body.id || newId('deb');
@@ -28,6 +26,12 @@ export default async function handler(req, res) {
       const result = await query(
         `INSERT INTO debates (id, title, topic, status, stage, data)
          VALUES ($1, $2, $3, $4, $5, $6)
+         ON CONFLICT (id) DO UPDATE
+         SET title = EXCLUDED.title,
+             topic = EXCLUDED.topic,
+             status = EXCLUDED.status,
+             stage = EXCLUDED.stage,
+             data = EXCLUDED.data
          RETURNING *`,
         [id, title, topic, status, stage, JSON.stringify(data)]
       );
@@ -35,8 +39,8 @@ export default async function handler(req, res) {
       await query(
         `INSERT INTO audit_log (id, debate_id, action, description)
          VALUES ($1, $2, $3, $4)`,
-        [newId('log'), id, 'CREATE_DEBATE', `Debate criado: ${title}`]
-      );
+        [newId('log'), id, 'UPSERT_DEBATE', `Debate salvo: ${title}`]
+      ).catch(() => {});
 
       return res.status(201).json({ ok: true, debate: result.rows[0] });
     }
@@ -56,8 +60,7 @@ export default async function handler(req, res) {
              topic = COALESCE($3, topic),
              status = COALESCE($4, status),
              stage = COALESCE($5, stage),
-             data = COALESCE($6, data),
-             updated_at = NOW()
+             data = COALESCE($6, data)
          WHERE id = $1
          RETURNING *`,
         [id, title ?? null, topic ?? null, status ?? null, stage ?? null, data ? JSON.stringify(data) : null]
@@ -71,7 +74,7 @@ export default async function handler(req, res) {
         `INSERT INTO audit_log (id, debate_id, action, description)
          VALUES ($1, $2, $3, $4)`,
         [newId('log'), id, 'UPDATE_DEBATE', `Debate atualizado: ${id}`]
-      );
+      ).catch(() => {});
 
       return res.status(200).json({ ok: true, debate: result.rows[0] });
     }
